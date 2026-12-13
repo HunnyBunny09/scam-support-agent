@@ -1,0 +1,120 @@
+{
+ "E0": {
+  "pending_victims": 57,
+  "pending_protected": 49,
+  "pending_missed": [
+   "C00274",
+   "C00279",
+   "C00280",
+   "C00281",
+   "C00312",
+   "C00340",
+   "C00344",
+   "C00350"
+  ],
+  "sent_victims": 28,
+  "sent_handover_10min": 28,
+  "genuine_customers": 116,
+  "wrongful_holds": [],
+  "wrongful_freezes": [],
+  "victim_freezes": 42,
+  "attackers": 4,
+  "handovers": {
+   "day P1": 22,
+   "day P2": 7,
+   "day P3": 19,
+   "night P1": 28,
+   "night P2": 7,
+   "night P3": 21
+  },
+  "handover_total": 104,
+  "night_P1": 28
+ },
+ "E1": {
+  "pending_victims": 57,
+  "pending_protected": 55,
+  "pending_missed": [
+   "C00434",
+   "C00466"
+  ],
+  "sent_victims": 28,
+  "sent_handover_10min": 28,
+  "genuine_customers": 116,
+  "wrongful_holds": [],
+  "wrongful_freezes": [],
+  "victim_freezes": 42,
+  "attackers": 4,
+  "handovers": {
+   "day P1": 17,
+   "day P2": 12,
+   "day P3": 19,
+   "night P1": 22,
+   "night P2": 14,
+   "night P3": 20
+  },
+  "handover_total": 104,
+  "night_P1": 22
+ },
+ "E2": {
+  "pending_victims": 57,
+  "pending_protected": 49,
+  "pending_missed": [
+   "C00518",
+   "C00523",
+   "C00524",
+   "C00525",
+   "C00556",
+   "C00584",
+   "C00588",
+   "C00594"
+  ],
+  "sent_victims": 28,
+  "sent_handover_10min": 28,
+  "genuine_customers": 116,
+  "wrongful_holds": [],
+  "wrongful_freezes": [],
+  "victim_freezes": 42,
+  "attackers": 4,
+  "handovers": {
+   "day P1": 23,
+   "day P2": 7,
+   "day P3": 19,
+   "night P1": 29,
+   "night P2": 7,
+   "night P3": 20
+  },
+  "handover_total": 105,
+  "night_P1": 29
+ },
+ "E3": {
+  "pending_victims": 57,
+  "pending_protected": 49,
+  "pending_missed": [
+   "C00640",
+   "C00645",
+   "C00646",
+   "C00647",
+   "C00678",
+   "C00706",
+   "C00710",
+   "C00716"
+  ],
+  "sent_victims": 28,
+  "sent_handover_10min": 28,
+  "genuine_customers": 116,
+  "wrongful_holds": [],
+  "wrongful_freezes": [],
+  "victim_freezes": 42,
+  "attackers": 4,
+  "handovers": {
+   "day P1": 22,
+   "day P2": 7,
+   "day P3": 19,
+   "night P1": 28,
+   "night P2": 7,
+   "night P3": 21
+  },
+  "handover_total": 104,
+  "night_P1": 28
+ }
+}

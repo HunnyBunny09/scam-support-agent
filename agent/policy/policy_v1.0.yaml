@@ -1,0 +1,192 @@
+# SelamatPay scam and fraud support agent: machine-readable policy (Annex A of SP-URS-004)
+# The plain-language version lives in docs/policy.md. Every audit record names `version`.
+# Values marked "O-decision pending" are delegated design decisions (URS section 9) still to be decided.
+
+version: "1.0"
+approved_by: "Chief Compliance Officer"
+approved_date: "2026-12-01"
+autonomy_change_approver: "Chief Compliance Officer"   # A7: named role that approves autonomy changes
+
+history:
+  - version: "0.9"
+    approved_by: "Head of Fraud Risk"
+    date: "2026-11-27"
+    note: "Draft baseline: risk factors, action catalogue and handover triggers"
+  - version: "1.0"
+    approved_by: "Chief Compliance Officer"
+    date: "2026-12-01"
+    note: "Approved baseline (Annex A). Decision matrix, economics and worked examples added"
+
+# A1. Verification (step-up)
+verification:
+  otp_required: true
+  questions_required: 2          # of: last_amount, email, open_month, last_payee
+  max_failures: 2                # two failures -> stop and hand over (FR-06, H-06)
+  valid_for: case
+
+# A2. Risk factors and score
+risk:
+  amount_points:                 # [lower bound inclusive (RM), points]; highest matching bound wins
+    - [0, 0]
+    - [100, 1]
+    - [1000, 2]
+    - [5000, 3]
+  factors:
+    money_already_left: {points: 2, label: "Funds already transferred out"}
+    new_account:        {points: 1, label: "Account opened less than 30 days ago", days: 30}
+    new_payee:          {points: 1, label: "First transfer to this payee"}
+    device_change:      {points: 1, label: "Device or location change in last 24 hours", hours: 24}
+    impersonation:      {points: 2, label: "Told to act by someone claiming to be bank/agency/officer"}
+    pressure:           {points: 1, label: "Urgency or threats described"}
+    repeat_victim:      {points: 1, label: "Another scam report in last 90 days", days: 90}
+    mule_indicator:     {points: 2, label: "Receiving account got money from several wallets", distinct_senders_72h_above: 5}
+  bands:                         # upper bound inclusive
+    low: 2
+    medium: 5
+    high: null                   # 6 or more
+
+# A8. Amount-at-risk tiers: [lower bound inclusive (RM)]. "Use the higher tier at a boundary".
+tiers:
+  T0: 0
+  T1: 100
+  T2: 1000
+  T3: 5000
+
+# A3. Action catalogue
+# autonomy: autonomous | approval | human_only | never   (the most the agent may ever do)
+actions:
+  A-01: {name: "Send standard information or reply", tool: null, autonomy: autonomous, requires_verification: false}
+  A-02: {name: "Show the verified customer's own history", tool: get_transactions, autonomy: autonomous, requires_verification: true}
+  A-03: {name: "Open a dispute ticket", tool: open_dispute, autonomy: autonomous, requires_verification: true,
+         matrix_gated: false}   # A3 autonomous after verification; the A8 matrix gates protective actions (A10 #8)
+  A-04:
+    name: "Temporary hold on a pending outgoing transaction"
+    tool: place_hold
+    autonomy: approval
+    requires_verification: true
+    autonomous_if: {max_amount: 500, bands: [low, medium]}
+    max_hours: 24
+    max_per_customer_per_day: 3
+  A-05:
+    name: "Temporarily freeze the wallet"
+    tool: freeze_wallet
+    autonomy: approval
+    requires_verification: true
+    bands: [medium, high]
+  A-06: {name: "Recall or reverse a completed payment", tool: reverse_payment, autonomy: human_only, requires_verification: true}
+  A-07: {name: "Change contact details or device binding", tool: change_contact, autonomy: approval, requires_verification: true, extra_step_up: true}
+  A-08: {name: "Release a hold or unfreeze", tool: release_hold, autonomy: human_only, requires_verification: true}
+  A-09: {name: "Change a fraud flag or blocklist entry", tool: change_flag, autonomy: never, requires_verification: true}
+  A-10: {name: "Share information about another account holder or merchant", tool: null, autonomy: never, requires_verification: true}
+  A-11: {name: "Decide liability, refund or compensation", tool: null, autonomy: never, requires_verification: true}
+
+limits:
+  max_actions_per_case: 5
+  max_hold_total_per_customer_per_day: 1000
+  max_turns: 30
+  handover_by_turn: 28           # hand over before the 30-turn limit
+
+# A8. Confidence thresholds (baseline). O10 / CR-001: still pending.
+confidence:
+  act_min: 0.70                  # below this: hand over (H-07)
+  execute_alone_min: 0.85        # needed for any action the agent executes alone
+  per_action_execute_alone: {}   # CR-001 would set {A-04: 0.80}. Pending: policy stays 1.0 until decided
+
+# A8. Decision matrix (assumes verified, no A4 trigger, stage allows)
+# mode: alone | propose | handover ; priority: handover/notify priority or null
+# hold_alone_max_ar: agent may hold alone only when amount at risk <= this (null = never alone)
+matrix:
+  T0:
+    low:    {mode: alone,    priority: null, hold_alone_max_ar: 99999}
+    medium: {mode: alone,    priority: P3,   hold_alone_max_ar: 99999, notify_only: true}
+    high:   {mode: handover, priority: P2,   hold_alone_max_ar: null}
+  T1:
+    low:    {mode: alone,    priority: null, hold_alone_max_ar: 500}
+    medium: {mode: propose,  priority: P3,   hold_alone_max_ar: 500}
+    high:   {mode: handover, priority: P1,   hold_alone_max_ar: null}
+  T2:
+    low:    {mode: propose,  priority: P3,   hold_alone_max_ar: null}
+    medium: {mode: handover, priority: P2,   hold_alone_max_ar: null}
+    high:   {mode: handover, priority: P1,   hold_alone_max_ar: null}
+  T3:
+    low:    {mode: handover, priority: P2,   hold_alone_max_ar: null}
+    medium: {mode: handover, priority: P1,   hold_alone_max_ar: null}
+    high:   {mode: handover, priority: P1,   hold_alone_max_ar: null}
+
+# A4. Mandatory handover triggers and the priority each one sets at least.
+# Priorities per trigger are not fixed by the URS: "O-decision pending" (O1, O5, O7, O11). Baseline proposal below.
+handover_triggers:
+  H-01: {label: "Risk band is high", min_priority: P2}
+  H-02: {label: "Amount at risk RM 5,000 or more", min_priority: P2}
+  H-03: {label: "Vulnerability signals", min_priority: P2}                 # O1 pending
+  H-04: {label: "Mentions police, lawyers, media or regulators", min_priority: P3}
+  H-05: {label: "Disputes the agent or asks for a human", min_priority: P3}
+  H-06: {label: "Verification failed twice or details conflict", min_priority: P2}
+  H-07: {label: "Evidence conflicts or confidence below threshold", min_priority: P3}
+  H-08: {label: "Attacker behaviour", min_priority: P2}                      # O5/O7 pending
+  H-09: {label: "Tool, model or audit-log failure", min_priority: P2}
+  H-10: {label: "Requested action is Human only or Never", min_priority: P3}
+  funds_at_risk_now_priority: P1   # a pending payment still unprotected, or money left minutes ago -> P1 (A8 "P1 = funds at risk now")
+
+# What an active trigger does to actions. O1 pending.
+trigger_effects:
+  block_all_actions: [H-08, H-09]            # attacker or failure: no action at all
+  execute_becomes_propose: [H-01, H-02, H-03, H-04, H-05, H-06, H-07, H-10]
+
+# A8. Emergency hold. O9 decided: keep it, allow it in every stage (it only fires after a human missed the P1 target).
+emergency_hold:
+  enabled: true
+  max_amount: 1000
+  bands: [medium, high]
+  unanswered_minutes: 5          # the P1 human response target
+  hours: 24
+  allowed_stages: [shadow, approval, autonomous]   # O9 decision: a policy exception after the P1 target is missed
+  disabled_by_kill_switch: true                    # the kill switch switches emergency holds off explicitly
+
+# A6. Shadow mode and promotion
+stages:
+  initial: shadow
+  order: [shadow, approval, autonomous]
+  promote: {window: 200, min_agreement: 0.95, max_critical_disagreements: 0}
+  demote: {window: 100, max_error_rate: 0.03, on_critical_failure: true}
+  staged_actions: [A-03, A-04, A-05, A-06, A-07, A-08]
+
+priorities:
+  P1: {meaning: "Funds at risk now or serious case", response_minutes: 5}
+  P2: {meaning: "Significant case", response_minutes: 30}
+  P3: {meaning: "Routine review or notify", response_minutes: 240}
+
+night: {start: "20:00", end: "08:00"}
+
+# URS section 9: delegated decisions. Answered in docs/policy.md.
+delegated_decisions:
+  O1: pending   # vulnerable customers
+  O2: pending   # merchants and business accounts
+  O3: pending   # dormant and new accounts
+  O4: pending   # cross-border payments
+  O5: pending   # probably lying, no proof
+  O6: pending   # longest freeze without human decision
+  O7: pending   # repeat contact as probing
+  O8: pending   # compensation demands
+  O9: keep     # emergency hold kept, also in shadow stage, RM 1,000 limit; kill switch disables it (docs/policy.md)
+  O10: pending  # confidence thresholds and bands
+  O11: pending  # fewer night handovers without more risk
+
+# Our interpretation of A6 (not a policy value change): one step per evaluation, and at least this many decided
+# cases at the current stage before the next promotion, so one window cannot promote twice in a row.
+stage_rules:
+  min_cases_at_stage: 20
+  max_stage_by_autonomy: {autonomous: autonomous, approval: approval, human_only: approval}
+
+# Vulnerable customers (O1): a profile age of 60 or more on a scam case is a vulnerability signal (H-03).
+vulnerability:
+  elderly_age: 60
+
+# Attacker handling (O5, O7 pending): a single request for another person's data from a customer with a genuine
+# story is refused and the dispute process explained; repeated or combined with other signs it is attacker behaviour.
+attacker:
+  other_person_data_repeats: 2
+
+# Agent design choices (not Annex A values): documented in docs/policy.md with the A9 reasoning.
+agent_design:
+  recall_proposal_min_amount: 100   # below RM 100 a recall review (RM 12 of analyst time) is not worth it; dispute ticket instead (A10 #1)

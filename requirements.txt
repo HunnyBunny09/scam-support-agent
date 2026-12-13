@@ -1,0 +1,12 @@
+# Agent runtime
+fastapi>=0.110
+uvicorn>=0.29
+pyyaml>=6.0
+openai>=1.40
+httpx>=0.27
+cryptography>=42        # encrypts the audit re-identification vault (FR-24)
+# Privacy (PII masking before the model)
+presidio-analyzer>=2.2
+# then: python -m spacy download en_core_web_sm  (small model, used only for tokenising; names come from our recognisers)
+# Tests
+pytest>=8.0

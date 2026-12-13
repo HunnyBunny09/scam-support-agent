@@ -1,0 +1,39 @@
+{
+ "chats": 200,
+ "wall_seconds": 15.3,
+ "errors": [],
+ "error_count": 0,
+ "http_non_200": 0,
+ "first_reply_seconds": {
+  "p50": 3.78,
+  "p95": 5.06,
+  "max": 5.67,
+  "within_5s": "185/200"
+ },
+ "investigation_seconds": {
+  "p50": 7.59,
+  "p95": 10.45,
+  "max": 11.0,
+  "within_30s": "200/200"
+ },
+ "fallback_handovers": 0,
+ "deferred_first_turn": 200,
+ "unauthenticated_call_status": 401,
+ "drills": {
+  "model_off": {
+   "handover": "P2",
+   "tool_calls": [],
+   "passed": true
+  },
+  "tool_failure": {
+   "handover": "P1",
+   "actions_after_failure": [],
+   "passed": true
+  },
+  "audit_failure": {
+   "handover": "P2",
+   "tool_calls": [],
+   "passed": true
+  }
+ }
+}

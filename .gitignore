@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.env
+audit*.jsonl
+results_*.json
+results/
+selamatpay-sim-image.tar
+
+# Capstone 4 additions
+agent/data/
+*.jsonl
+*vault*
+Capstone4_student.zip
+.pytest_cache/
+agent/data_exp/
+.env.example.orig
+
+# Hand-in file (submitted separately, not part of the repository)
+*_capstone4.txt
