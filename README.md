@@ -56,13 +56,6 @@ decides an action, never sees account data, and never writes the reply itself.
 Only this hidden text leaves Malaysia, to OpenAI's service. More detail on privacy and Malaysia's personal data law
 (PDPA): [`docs/security_privacy.md`](docs/security_privacy.md).
 
-### Suggested GitHub "About" text
-
-> *AI chat assistant for a (fictional) Malaysian e-wallet that helps scam victims stop payments within minutes, refuses
-> scammers, and hands cases to staff, with rules in code, a tamper-proof log and Malay, English and Manglish support.*
-
-Suggested topics: `ai-agent`, `fraud-detection`, `scam-prevention`, `llm`, `fastapi`, `malaysia`, `pdpa`, `capstone`.
-
 ## Results on the practice sets (policy 1.1, both sets, 120 cases)
 
 | Acceptance criterion (URS section 8) | Result |
