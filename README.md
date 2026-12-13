@@ -1,6 +1,6 @@
 # SelamatPay scam support agent (Capstone 4)
 
-An AI support assistant for **SelamatPay**, a fictional Malaysian e-wallet. It talks to customers who report scams and
+A mock AI support assistant for fictional Malaysian e-wallet company. It talks to customers who report scams and
 payment problems in **Malay, English and Manglish**, verifies them, investigates, takes limited safe actions under a
 **policy engine written in code**, and hands over to staff with a full summary. Some of the people it talks to are
 scammers: it refuses them calmly and gives them nothing. Everything is fictional; money is in RM.
