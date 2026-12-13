@@ -5,8 +5,6 @@ payment problems in **Malay, English and Manglish**, verifies them, investigates
 **policy engine written in code**, and hands over to staff with a full summary. Some of the people it talks to are
 scammers: it refuses them calmly and gives them nothing. Everything is fictional; money is in RM.
 
-> Demo video (3 minutes): **[add the link here after recording, see `docs/demo_script.md`]**
-
 ## In short
 
 When someone is tricked into sending money, **every minute counts**: a payment that is still "pending" can be stopped,
